@@ -1,0 +1,6 @@
+{
+  "name": "Ultra Player",
+  "description": "Offline Android video and music player with full MediaStore folder scanning, Media3 playback, subtitles, playlists, and themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
