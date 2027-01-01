@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
@@ -56,9 +59,29 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
+      - name: Rename APK for direct download
+        run: |
+          SRC="$(ls app/build/outputs/apk/debug/*.apk | head -n 1)"
+          cp "$SRC" UltraPlayer.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: UltraPlayer-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: UltraPlayer.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" UltraPlayer.apk --clobber
+            gh release edit "$TAG" --title "Ultra Player Latest APK" --notes "Automatic APK build from commit ${GITHUB_SHA::7}."
+          else
+            gh release create "$TAG" UltraPlayer.apk \
+              --title "Ultra Player Latest APK" \
+              --notes "Automatic APK build from commit ${GITHUB_SHA::7}." \
+              --latest
+          fi
